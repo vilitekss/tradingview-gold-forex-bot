@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAGUSD Lot Size, Margin and Liquidation Calculator</title>
+<meta name="description" content="Silver (XAGUSD) calculator: lot size from your risk, required margin, estimated liquidation price, profit and fees. No sign-up.">
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#f6f7f9;color:#1a1d23;margin:0;padding:24px 16px;line-height:1.5}
+main{max-width:620px;margin:0 auto;background:#fff;border:1px solid #e2e5ea;border-radius:10px;padding:24px}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.05rem;margin:28px 0 8px}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:.9rem}
+input,select{width:100%;box-sizing:border-box;padding:9px;font-size:1rem;border:1px solid #c6cbd3;border-radius:6px;background:#fff;color:inherit}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:0}dd{margin:0;font-weight:700;text-align:right}
+#msg{color:#a4161a;font-weight:600;min-height:1.5em;margin:16px 0 8px}
+small,footer{color:#555c66;font-size:.85rem}footer{margin-top:28px;border-top:1px solid #e2e5ea;padding-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>XAGUSD Lot Size, Margin and Liquidation Calculator</h1>
+<small>Silver only. Type your own numbers. Nothing is sent anywhere and no live prices are used.</small>
+
+<form id="f" onsubmit="return false">
+<label for="entry">Entry price (USD per ounce)</label><input id="entry" type="number" min="0" step="any">
+<label for="side">Direction</label><select id="side"><option value="long">Long (buy)</option><option value="short">Short (sell)</option></select>
+<label for="balance">Account balance (USD)</label><input id="balance" type="number" min="0" step="any">
+<label for="leverage">Leverage (1:x)</label><input id="leverage" type="number" min="1" step="any">
+<label for="risk">Amount you are willing to lose (USD)</label><input id="risk" type="number" min="0" step="any">
+<label for="stop">Stop-loss distance (USD per ounce)</label><input id="stop" type="number" min="0" step="any">
+<label for="exit">Exit price (USD per ounce), optional, for profit or loss</label><input id="exit" type="number" min="0" step="any">
+<label for="size">Contract size (ounces in 1 lot)</label><input id="size" type="number" min="0" step="any" value="5000">
+<label for="fee">Trading fee per side (%)</label><input id="fee" type="number" min="0" step="any" value="0.0005">
+<label for="hold">Holding fee per 8 hours (%), optional</label><input id="hold" type="number" min="0" step="any">
+</form>
+
+<p id="msg" role="alert"></p>
+<dl>
+<dt>Position size (lots)</dt><dd id="lots">—</dd>
+<dt>Ounces</dt><dd id="oz">—</dd>
+<dt>Position value (USD)</dt><dd id="notional">—</dd>
+<dt>Required margin (USD)</dt><dd id="margin">—</dd>
+<dt>Estimated liquidation price</dt><dd id="liq">—</dd>
+<dt>Profit or loss at exit, before fees (USD)</dt><dd id="gross">—</dd>
+<dt>Profit or loss at exit, after trading fees (USD)</dt><dd id="net">—</dd>
+<dt>Trading fee, open + close (USD)</dt><dd id="fees">—</dd>
+<dt>Holding fee per 8 hours (USD)</dt><dd id="holding">—</dd>
+</dl>
+
+<h2>How it is calculated</h2>
+<ul>
+<li>Lots = amount at risk ÷ (stop distance × contract size). The default is 1 lot = 5,000 oz. Contract sizes differ between platforms, so check yours and change the field if needed.</li>
+<li>Position value = ounces × entry price. Margin = position value ÷ leverage.</li>
+<li>Liquidation: forced closing when equity falls below 50% of used margin. Price move to that point = (balance − 50% × margin) ÷ ounces. The 50% level is XStable's; other platforms use other levels.</li>
+<li>The estimate covers one position only. It <strong>ignores trading fees, spread and holding fees</strong>, so real liquidation can come sooner.</li>
+<li>Profit or loss = (exit − entry) × ounces for a long, (entry − exit) × ounces for a short. The after-fees figure subtracts trading fees only, not spread or holding fees.</li>
+<li>Fees = value × rate, charged on opening and on closing. Without an exit price, the closing value is assumed equal to entry. The default 0.0005% is XStable's published silver reference rate; your account tier and trading page apply.</li>
+<li>Your platform may only accept certain lot steps. Round the size down, not up.</li>
+</ul>
+
+<footer>
+<p><strong>Risk warning:</strong> leveraged trading can lose your capital. You can practise first with a demo account and virtual funds.</p>
+<p>This page is an estimate tool, not investment advice.</p>
+<p>Referral link: <a href="https://www.xstable.ai/trade?ref=198791&amp;utm_source=silvercalc&amp;utm_medium=shelf" rel="sponsored nofollow">https://www.xstable.ai/trade?ref=198791</a></p>
+<p>Other calculators: <a href="https://vilitekss.github.io/tradingview-gold-forex-bot/">Gold (XAUUSD)</a>, <a href="https://vilitekss.github.io/tradingview-gold-forex-bot/nasdaq-calculator.html">Nasdaq 100 (NAS100)</a></p>
+</footer>
+</main>
+<script>
+function calc(i){
+  var need=["entry","balance","leverage","risk","stop"];
+  for(var k=0;k<need.length;k++){if(!(isFinite(i[need[k]])&&i[need[k]]>0))return {error:"incomplete"};}
+  if(!(i.size>0)||!(i.exit===null||i.exit>0)||!(i.fee>=0)||!(i.hold===null||i.hold>=0))return {error:"incomplete"};
+  var lots=i.risk/(i.stop*i.size), oz=lots*i.size, notional=oz*i.entry, margin=notional/i.leverage;
+  var r={lots:lots,oz:oz,notional:notional,margin:margin,fees:(notional+oz*(i.exit===null?i.entry:i.exit))*i.fee/100,gross:null,net:null,
+         holding:i.hold===null?null:notional*i.hold/100,liq:null,warning:""};
+  if(i.exit!==null){r.gross=(i.exit-i.entry)*oz*(i.side==="short"?-1:1);r.net=r.gross-r.fees;}
+  if(margin>i.balance+1e-9){r.gross=r.net=null;r.warning="Not enough balance to open this position: required margin is higher than your balance.";return r;}
+  var move=(i.balance-margin*0.5)/oz;
+  var liq=i.side==="short"?i.entry+move:i.entry-move;
+  if(liq>0)r.liq=liq;else r.warning="No liquidation price above zero for these inputs.";
+  if(i.stop>=move)r.warning="Liquidation would be reached before your stop-loss.";
+  if(r.liq!==null&&i.exit!==null&&(i.side==="short"?i.exit>=liq:i.exit<=liq)){r.gross=r.net=null;r.warning="The position would be liquidated before reaching this exit price.";}
+  return r;
+}
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function num(id){var v=$(id).value;return v===""?NaN:Number(v);}
+  function show(v,d){return v===null||v===undefined?"—":v.toLocaleString("en-US",{maximumFractionDigits:d});}
+  function money(v){return v===null||v===undefined?"—":v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function update(){
+    var r=calc({entry:num("entry"),side:$("side").value,balance:num("balance"),leverage:num("leverage"),
+      risk:num("risk"),stop:num("stop"),fee:num("fee"),size:num("size"),exit:$("exit").value===""?null:num("exit"),hold:$("hold").value===""?null:num("hold")});
+    $("msg").textContent=r.error?"Fill in entry price, balance, leverage, risk, stop distance, contract size and fee with positive numbers.":r.warning;
+    $("lots").textContent=show(r.lots,4);
+    $("oz").textContent=show(r.oz,2);
+    $("notional").textContent=money(r.notional);
+    $("margin").textContent=money(r.margin);
+    $("liq").textContent=money(r.liq);
+    $("gross").textContent=money(r.gross);
+    $("net").textContent=money(r.net);
+    $("fees").textContent=money(r.fees);
+    $("holding").textContent=money(r.holding);
+  }
+  $("f").addEventListener("input",update);
+  update();
+})();
+</script>
+</body>
+</html>

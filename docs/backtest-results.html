@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backtest Results: Simple Trading Rules on USD/JPY, Ethereum, Silver and Bitcoin</title>
+<meta name="description" content="Backtest results for four simple trading rules on USD/JPY, Ethereum, silver and Bitcoin, next to just holding. Daily prices, fees not counted.">
+<link rel="canonical" href="https://vilitekss.github.io/tradingview-gold-forex-bot/backtest-results.html">
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#f6f7f9;color:#1a1d23;margin:0;padding:24px 16px;line-height:1.5}
+main{max-width:960px;margin:0 auto;background:#fff;border:1px solid #e2e5ea;border-radius:10px;padding:24px}
+h1{font-size:1.4rem;margin:0 0 8px}h2{font-size:1.05rem;margin:28px 0 8px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:.92rem}
+th,td{border:1px solid #e2e5ea;padding:8px;text-align:left;vertical-align:top}th{background:#f6f7f9}
+footer{margin-top:28px;border-top:1px solid #e2e5ea;padding-top:14px;color:#555c66;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Backtest Results: Simple Trading Rules on USD/JPY, Ethereum, Silver and Bitcoin</h1>
+<p>Each row starts with $1,000 and compares one rule with buying on day one and holding. 4 of the 7 ended with less money than holding.</p>
+<div class="t"><table>
+<tr><th>Market</th><th>Rule</th><th>Period</th><th>Trades</th><th>Rule</th><th>Holding</th><th>Worst drop, rule / holding</th></tr>
+<tr><td>USD/JPY</td><td>Buy when the close is above the 200-day average, sell when it closes back below</td><td>Jan 3, 2005 to Dec 24, 2026</td><td>94 (20 wins)</td><td>$1,207</td><td>$1,578</td><td>32% / 39%</td></tr>
+<tr><td>Ethereum</td><td>In an uptrend (close above the 200-day average), buy when the 2-day RSI drops under 10, sell when the close is back above the 5-day average</td><td>May 30, 2018 to Dec 23, 2026</td><td>66 (43 wins)</td><td>$1,081</td><td>$2,689</td><td>55% / 86%</td></tr>
+<tr><td>Silver futures</td><td>Buy when the close is above the highest close of the previous 55 days, sell when it is below the lowest close of the previous 20</td><td>Jan 3, 2005 to Dec 23, 2026</td><td>49 (17 wins)</td><td>$3,105</td><td>$6,151</td><td>54% / 76%</td></tr>
+<tr><td>Bitcoin</td><td>Buy when the close is above the highest close of the previous 55 days, sell when it is below the lowest close of the previous 20</td><td>Jan 1, 2018 to Dec 23, 2026</td><td>29 (16 wins)</td><td>$11,381</td><td>$3,330</td><td>38% / 82%</td></tr>
+<tr><td>Bitcoin</td><td>Buy when the close is above the 200-day average, sell when it closes back below</td><td>Jan 1, 2018 to Dec 23, 2026</td><td>35 (8 wins)</td><td>$4,689</td><td>$3,330</td><td>66% / 82%</td></tr>
+<tr><td>Bitcoin</td><td>Buy when the 50-day average crosses above the 200-day average, sell when it crosses back below</td><td>Jan 1, 2018 to Dec 23, 2026</td><td>9 (5 wins)</td><td>$4,454</td><td>$3,330</td><td>64% / 82%</td></tr>
+<tr><td>Bitcoin</td><td>In an uptrend (close above the 200-day average), buy when the 2-day RSI drops under 10, sell when the close is back above the 5-day average</td><td>Jan 1, 2018 to Dec 23, 2026</td><td>81 (60 wins)</td><td>$1,982</td><td>$3,330</td><td>33% / 82%</td></tr>
+</table></div>
+
+<h2>How it was tested</h2>
+<ul>
+<li>Daily prices from Yahoo Finance. Long only, no leverage.</li>
+<li>Trading fees, slippage and funding are not counted, so real results would usually be lower. Signals use the daily close and fill at the next open.</li>
+<li>The start date changes the answer. Start Bitcoin in 2019 instead of 2018 and holding beats 3 of the 4 rules.</li>
+<li>These are past prices. They do not tell you what a rule will do next.</li>
+</ul>
+
+<h2>Try a rule without real money</h2>
+<p>The <a href="https://github.com/vilitekss/tradingview-gold-forex-bot">open-source bot on GitHub</a> turns a TradingView alert into an order on XStable. By default it prints the order and sends nothing. To place test orders, open an account, switch to Demo in the top bar and use a demo API key.</p>
+
+<footer>
+<p><strong>Risk warning:</strong> leveraged trading can lose your capital. This page is information, not investment advice.</p>
+<p>Referral link: <a href="https://www.xstable.ai/trade?ref=198791&amp;utm_source=backtesthub&amp;utm_medium=shelf" rel="sponsored nofollow">https://www.xstable.ai/trade?ref=198791</a></p>
+<p>Position size calculators: <a href="https://vilitekss.github.io/tradingview-gold-forex-bot/">Gold</a>, <a href="https://vilitekss.github.io/tradingview-gold-forex-bot/silver-calculator.html">Silver</a>, <a href="https://vilitekss.github.io/tradingview-gold-forex-bot/nasdaq-calculator.html">Nasdaq 100</a>, <a href="https://vilitekss.github.io/tradingview-gold-forex-bot/btc-perp-calculator.html">Bitcoin</a>, <a href="https://vilitekss.github.io/tradingview-gold-forex-bot/eurusd-calculator.html">EUR/USD</a></p>
+</footer>
+</main>
+</body>
+</html>

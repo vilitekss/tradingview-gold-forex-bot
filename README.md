@@ -76,7 +76,7 @@ print(c.price("XAU/USD"))
 print(c.markets()["EUR/USD"]["leverageRange"])
 ```
 
-Already have a bot? See [connect your own bot](docs/connect-your-bot.md). Sizing a gold trade first? Use the [lot size and liquidation calculator](https://vilitekss.github.io/tradingview-gold-forex-bot/). There are pages for [silver](https://vilitekss.github.io/tradingview-gold-forex-bot/silver-calculator.html), the [Nasdaq 100](https://vilitekss.github.io/tradingview-gold-forex-bot/nasdaq-calculator.html), [Bitcoin](https://vilitekss.github.io/tradingview-gold-forex-bot/btc-perp-calculator.html) and [EUR/USD](https://vilitekss.github.io/tradingview-gold-forex-bot/eurusd-calculator.html) too.
+Already have a bot? See [connect your own bot](docs/connect-your-bot.md). Sizing a gold trade first? Use the [lot size and liquidation calculator](https://vilitekss.github.io/tradingview-gold-forex-bot/). There are pages for [silver](https://vilitekss.github.io/tradingview-gold-forex-bot/silver-calculator.html), the [Nasdaq 100](https://vilitekss.github.io/tradingview-gold-forex-bot/nasdaq-calculator.html), [Bitcoin](https://vilitekss.github.io/tradingview-gold-forex-bot/btc-perp-calculator.html) and [EUR/USD](https://vilitekss.github.io/tradingview-gold-forex-bot/eurusd-calculator.html) too. [Backtest results](https://vilitekss.github.io/tradingview-gold-forex-bot/backtest-results.html) shows how four simple rules did against holding.
 
 Full reference: [API docs](https://www.xstable.ai/api/docs). Tests: `python3 -m unittest discover tests`.
 

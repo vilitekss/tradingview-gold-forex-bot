@@ -76,7 +76,7 @@ print(c.price("XAU/USD"))
 print(c.markets()["EUR/USD"]["leverageRange"])
 ```
 
-Already have a bot? See [connect your own bot](docs/connect-your-bot.md). Sizing a gold trade first? Use the [lot size and liquidation calculator](https://vilitekss.github.io/tradingview-gold-forex-bot/).
+Already have a bot? See [connect your own bot](docs/connect-your-bot.md). Sizing a gold trade first? Use the [lot size and liquidation calculator](https://vilitekss.github.io/tradingview-gold-forex-bot/). There is one for [silver](https://vilitekss.github.io/tradingview-gold-forex-bot/silver-calculator.html) and one for the [Nasdaq 100](https://vilitekss.github.io/tradingview-gold-forex-bot/nasdaq-calculator.html) too.
 
 Full reference: [API docs](https://www.xstable.ai/api/docs). Tests: `python3 -m unittest discover tests`.
 

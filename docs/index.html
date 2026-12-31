@@ -27,7 +27,10 @@ small,footer{color:#555c66;font-size:.85rem}footer{margin-top:28px;border-top:1p
 <label for="balance">Account balance (USD)</label><input id="balance" type="number" min="0" step="any">
 <label for="leverage">Leverage (1:x)</label><input id="leverage" type="number" min="1" step="any">
 <label for="risk">Amount you are willing to lose (USD)</label><input id="risk" type="number" min="0" step="any">
+<small>This covers the price move only. Fees, spread and slippage are not included, so the actual loss at your stop can be larger.</small>
 <label for="stop">Stop-loss distance (USD per ounce)</label><input id="stop" type="number" min="0" step="any">
+<label for="level">Liquidation level (% of used margin)</label><input id="level" type="number" min="0" step="any" value="50">
+<small>50 is only a starting value. Use the level your trading app shows for your account and for gold.</small>
 <label for="fee">Trading fee per side (%)</label><input id="fee" type="number" min="0" step="any" value="0.0005">
 <label for="hold">Holding fee per 8 hours (%), optional</label><input id="hold" type="number" min="0" step="any">
 </form>
@@ -46,8 +49,9 @@ small,footer{color:#555c66;font-size:.85rem}footer{margin-top:28px;border-top:1p
 <h2>How it is calculated</h2>
 <ul>
 <li>Lots = amount at risk ÷ (stop distance × 100). This assumes 1 lot = 100 oz; check the contract size on your trading page.</li>
+<li>The size is based on the gross price move to your stop. It <strong>does not include trading fees, spread or slippage</strong>, so you can lose more than the amount you typed.</li>
 <li>Position value = ounces × entry price. Margin = position value ÷ leverage.</li>
-<li>Liquidation: forced closing when equity falls below 50% of used margin. Price move to that point = (balance − 50% × margin) ÷ ounces.</li>
+<li>Liquidation: forced closing when equity falls below the liquidation level you typed, as a share of used margin. Price move to that point = (balance − level × margin) ÷ ounces. The level can differ by account and instrument, so check the one shown in your trading app.</li>
 <li>The estimate covers one position only. It <strong>ignores trading fees, spread and holding fees</strong>, so real liquidation can come sooner.</li>
 <li>Fees = position value × rate, charged on opening and closing (closing value assumed equal to entry). The default 0.0005% is the upper end of XStable's published gold reference rate; your account tier and trading page apply.</li>
 <li>Your platform may only accept certain lot steps. Round the size down, not up.</li>
@@ -64,12 +68,13 @@ small,footer{color:#555c66;font-size:.85rem}footer{margin-top:28px;border-top:1p
 function calc(i){
   var need=["entry","balance","leverage","risk","stop"];
   for(var k=0;k<need.length;k++){if(!(isFinite(i[need[k]])&&i[need[k]]>0))return {error:"incomplete"};}
+  if(!(isFinite(i.level)&&i.level>=0))return {error:"incomplete"};
   if(!(i.fee>=0)||!(i.hold===null||i.hold>=0))return {error:"incomplete"};
   var lots=i.risk/(i.stop*100), oz=lots*100, notional=oz*i.entry, margin=notional/i.leverage;
   var r={lots:lots,oz:oz,notional:notional,margin:margin,fees:notional*i.fee/100*2,
          holding:i.hold===null?null:notional*i.hold/100,liq:null,warning:""};
   if(margin>i.balance+1e-9){r.warning="Not enough balance to open this position: required margin is higher than your balance.";return r;}
-  var move=(i.balance-margin*0.5)/oz;
+  var move=(i.balance-margin*i.level/100)/oz;
   var liq=i.side==="short"?i.entry+move:i.entry-move;
   if(liq>0)r.liq=liq;else r.warning="No liquidation price above zero for these inputs.";
   if(i.stop>=move)r.warning="Liquidation would be reached before your stop-loss.";
@@ -82,8 +87,8 @@ function calc(i){
   function money(v){return v===null||v===undefined?"—":v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
   function update(){
     var r=calc({entry:num("entry"),side:$("side").value,balance:num("balance"),leverage:num("leverage"),
-      risk:num("risk"),stop:num("stop"),fee:num("fee"),hold:$("hold").value===""?null:num("hold")});
-    $("msg").textContent=r.error?"Fill in entry price, balance, leverage, risk, stop distance and fee with positive numbers.":r.warning;
+      risk:num("risk"),stop:num("stop"),level:num("level"),fee:num("fee"),hold:$("hold").value===""?null:num("hold")});
+    $("msg").textContent=r.error?"Fill in entry price, balance, leverage, risk, stop distance, liquidation level and fee with positive numbers.":r.warning;
     $("lots").textContent=show(r.lots,4);
     $("oz").textContent=show(r.oz,2);
     $("notional").textContent=money(r.notional);
